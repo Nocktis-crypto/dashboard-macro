@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyse Macro V2 · Nassim Bellebia</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --white: #FFFFFF;
+  --border: #E4E1D9;
+  --border2: #C8C4BC;
+  --text: #1A1916;
+  --text2: #6B6760;
+  --text3: #A09C96;
+  --green: #0F9D6B;
+  --green-bg: #E8F5EF;
+  --red: #D93025;
+  --red-bg: #FDF0EF;
+  --amber: #E8960A;
+  --amber-bg: #FDF5E0;
+  --blue: #1D5FCC;
+  --blue-bg: #EBF1FF;
+  --purple: #7B3FF2;
+  --purple-bg: #F0EAFF;
+  --shadow: 0 1px 6px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; line-height: 1.6; }
+
+/* TOP BAR */
+.topbar { background: var(--text); padding: 0 40px; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.topbar-left { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.04em; }
+.topbar-pills { display: flex; gap: 8px; }
+.tpill { font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.06em; }
+.tpill.v2 { background: var(--amber); color: white; }
+.tpill.ftmo { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+
+/* HERO */
+.hero { background: var(--white); border-bottom: 1px solid var(--border); padding: 28px 40px 24px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.hero h1 { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; margin-bottom: 4px; }
+.hero p { font-size: 12px; color: var(--text3); }
+.hero-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.date-input { border: 2px solid var(--border); border-radius: 10px; padding: 9px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); background: var(--bg); min-width: 260px; }
+.date-input:focus { outline: none; border-color: var(--amber); background: white; }
+.btn-save { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 20px; background: var(--text); color: white; border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.btn-save:hover { background: #2d2d2d; }
+.btn-reset { font-size: 12px; padding: 9px 16px; background: transparent; color: var(--text3); border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; }
+.btn-reset:hover { color: var(--red); border-color: var(--red-bg); }
+.save-ok { font-size: 12px; color: var(--green); font-weight: 600; opacity: 0; transition: opacity 0.3s; }
+
+/* NAV TABS */
+.nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 40px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn { font-size: 12px; font-weight: 600; padding: 12px 16px; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; transition: all 0.15s; letter-spacing: 0.02em; }
+.nav-btn:hover { color: var(--text2); }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--text); }
+
+/* CONTENT */
+.content { padding: 28px 40px 80px; max-width: 1200px; margin: 0 auto; }
+
+/* SECTION */
+.section { margin-bottom: 32px; }
+.sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.sec-num { width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sec-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.sec-sub { font-size: 11px; color: var(--text3); font-weight: 400; margin-left: 2px; }
+
+/* CARD */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 10px 16px; text-align: left; background: #FAFAF7; border-bottom: 1px solid var(--border); }
+.tbl td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover td { background: #FAFAF7; }
+.row-label strong { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+.row-label span { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* INPUTS */
+.inp { border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 11px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: var(--text); width: 100%; background: var(--bg); transition: border-color 0.15s; }
+.inp:focus { outline: none; border-color: var(--amber); background: white; }
+.inp::placeholder { color: var(--text3); }
+.sel { border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 11px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--text); background: var(--bg); cursor: pointer; min-width: 150px; }
+.sel:focus { outline: none; }
+.sel.h { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+.sel.d { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.sel.n { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+.sel.up { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.sel.down { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+.sel.neutre { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+.sel.range { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+
+/* TAUX GRID */
+.taux-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.taux-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); border-top: 3px solid transparent; }
+.taux-flag { font-size: 20px; margin-bottom: 6px; }
+.taux-bank { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.taux-devise { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+.taux-rate-inp { border: none; border-bottom: 2px solid var(--border); padding: 3px 0; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--text); width: 100%; background: none; margin-bottom: 8px; }
+.taux-rate-inp:focus { outline: none; border-bottom-color: var(--amber); }
+.taux-pct::after { content: '%'; font-size: 14px; color: var(--text3); margin-left: 2px; }
+
+/* DIVERGENCE GRID */
+.div-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.div-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+.div-pair { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.div-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+.div-bank { color: var(--text2); font-weight: 500; }
+.diff-badge { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
+.diff-badge.pos { background: var(--green-bg); color: var(--green); }
+.diff-badge.neg { background: var(--red-bg); color: var(--red); }
+.diff-badge.neu { background: var(--amber-bg); color: var(--amber); }
+.div-arrow { font-size: 20px; text-align: center; padding: 8px 0; }
+.div-biais { margin-top: 8px; }
+
+/* COT GRID */
+.cot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cot-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+.cot-flag { font-size: 18px; margin-bottom: 4px; }
+.cot-devise { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; }
+.cot-paire { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+.cot-inp { border: none; border-bottom: 2px solid var(--border); padding: 3px 0; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--text); width: 100%; background: none; margin-bottom: 8px; }
+.cot-inp:focus { outline: none; border-bottom-color: var(--amber); }
+.cot-vs { font-size: 10px; color: var(--text3); margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.cot-vs-inp { border: 1.5px solid var(--border); border-radius: 6px; padding: 3px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; width: 90px; background: var(--bg); color: var(--text); }
+.cot-vs-inp:focus { outline: none; border-color: var(--amber); }
+
+/* LEADING GRID */
+.leading-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lead-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+.lead-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.lead-desc { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+.lead-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lead-label { font-size: 11px; color: var(--text2); width: 70px; flex-shrink: 0; }
+.lead-inp-sm { border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text); background: var(--bg); width: 80px; }
+.lead-inp-sm:focus { outline: none; border-color: var(--amber); }
+
+/* SAISONNALITE */
+.saison-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.saison-cell { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 10px; }
+.saison-cell.current { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(232,150,10,0.2); }
+.saison-month { font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: 11px; }
+.saison-dot { width: 20px; height: 20px; border-radius: 50%; margin: 2px auto; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+.saison-dot.up { background: var(--green-bg); color: var(--green); }
+.saison-dot.down { background: var(--red-bg); color: var(--red); }
+.saison-dot.neu { background: var(--amber-bg); color: var(--amber); }
+
+/* NEWS */
+.news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.news-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.news-day { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; color: var(--amber); }
+.news-card.major { border-color: #FECACA; background: #FFF9F9; }
+.news-card.major .news-day { color: var(--red); }
+
+/* SYNTHESE */
+.synth-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.synth-card { background: var(--white); border: 2px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); transition: border-color 0.15s; }
+.synth-card.up { border-color: var(--green); }
+.synth-card.down { border-color: var(--red); }
+.synth-card.neutre { border-color: var(--amber); }
+.synth-pair { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.synth-score { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+.score-dot { width: 10px; height: 10px; border-radius: 50%; }
+.synth-note { border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: var(--text2); width: 100%; min-height: 56px; background: var(--bg); resize: vertical; }
+.synth-note:focus { outline: none; border-color: var(--blue); background: white; }
+
+/* ALERT */
+.alert { background: var(--amber-bg); border: 1px solid rgba(232,150,10,0.3); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--amber); font-weight: 500; margin-bottom: 14px; }
+
+/* HISTORIQUE */
+.hist-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.hist-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; gap: 12px; flex-wrap: wrap; }
+.hist-item:last-child { border-bottom: none; }
+.hist-item:hover { background: #FAFAF7; }
+.hist-date { font-size: 13px; font-weight: 700; color: var(--text); }
+.hist-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.hbadge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; }
+.hbadge.up { background: var(--green-bg); color: var(--green); }
+.hbadge.down { background: var(--red-bg); color: var(--red); }
+.hbadge.neutre { background: var(--amber-bg); color: var(--amber); }
+.hbadge.range { background: var(--blue-bg); color: var(--blue); }
+.hbadge.empty { background: var(--bg); color: var(--text3); }
+.hist-del { font-size: 12px; color: var(--text3); cursor: pointer; padding: 3px 8px; border-radius: 6px; }
+.hist-del:hover { background: var(--red-bg); color: var(--red); }
+.empty-hist { padding: 32px; text-align: center; font-size: 13px; color: var(--text3); }
+
+/* DEFINITIONS */
+.def-search { width: 100%; border: 2px solid var(--border); border-radius: 10px; padding: 12px 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: var(--text); background: var(--white); margin-bottom: 20px; }
+.def-search:focus { outline: none; border-color: var(--amber); }
+.def-category { margin-bottom: 32px; }
+.def-cat-title { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.def-cat-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.def-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.def-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.15s; border-left: 4px solid transparent; }
+.def-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-1px); }
+.def-card.expanded { border-left-color: var(--amber); background: #FFFDF5; }
+.def-card.hidden { display: none; }
+.def-term { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+.def-term-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.def-preview { font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.def-body { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.def-card.expanded .def-body { display: block; }
+.def-card.expanded .def-preview { display: none; }
+.def-def { font-size: 13px; color: var(--text); line-height: 1.7; margin-bottom: 10px; }
+.def-example { background: var(--amber-bg); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+.def-example strong { color: var(--amber); }
+.def-retenir { background: var(--green-bg); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--green); font-weight: 600; line-height: 1.6; }
+.def-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-right: 4px; margin-top: 6px; }
+.no-results { text-align: center; padding: 40px; color: var(--text3); font-size: 14px; }
+  .taux-grid { grid-template-columns: repeat(3, 1fr); }
+  .div-grid, .synth-grid { grid-template-columns: 1fr; }
+  .cot-grid { grid-template-columns: repeat(2, 1fr); }
+  .leading-grid { grid-template-columns: 1fr 1fr; }
+  .news-grid { grid-template-columns: 1fr 1fr; }
+  .saison-grid { grid-template-columns: repeat(6, 1fr); }
+  .content { padding: 20px 16px 60px; }
+  .topbar, .hero, .nav { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">📊 NASSIM BELLEBIA · ANALYSE MACRO HEBDOMADAIRE V2</div>
+  <div class="topbar-pills">
+    <span class="tpill v2">VERSION 2</span>
+    <span class="tpill ftmo">FTMO 100K</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div>
+    <h1>Analyse Macro Hebdomadaire</h1>
+    <p>Taux · Divergences · COT · Leading Indicators · Saisonnalité · Synthèse</p>
+  </div>
+  <div class="hero-right">
+    <input type="text" class="date-input" id="weekDate" placeholder="Semaine du lundi..." />
+    <button class="btn-save" onclick="saveAnalysis()">💾 Sauvegarder</button>
+    <button class="btn-reset" onclick="resetForm()">Réinitialiser</button>
+    <span class="save-ok" id="save-ok">✓ Sauvegardé</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('taux')">1 · Taux directeurs</button>
+  <button class="nav-btn" onclick="showTab('divergences')">2 · Divergences</button>
+  <button class="nav-btn" onclick="showTab('fedwatch')">3 · FedWatch</button>
+  <button class="nav-btn" onclick="showTab('cot')">4 · COT</button>
+  <button class="nav-btn" onclick="showTab('sp500')">5 · SP500 / DXY</button>
+  <button class="nav-btn" onclick="showTab('leading')">6 · Leading Indicators</button>
+  <button class="nav-btn" onclick="showTab('saison')">7 · Saisonnalité</button>
+  <button class="nav-btn" onclick="showTab('news')">8 · Calendrier éco</button>
+  <button class="nav-btn" onclick="showTab('synthese')">✓ Synthèse</button>
+  <button class="nav-btn" onclick="showTab('definitions')">📖 Définitions</button>
+  <button class="nav-btn" onclick="showTab('historique')">Historique</button>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════
+     TAB 1 — TAUX DIRECTEURS
+═══════════════════════════════════════ -->
+<div id="tab-taux">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div class="sec-title">Taux directeurs <span class="sec-sub">— Comparer les 5 banques centrales · Google "bank rate current"</span></div>
+    </div>
+    <div class="taux-grid">
+      <div class="taux-card" style="border-top-color:#2563EB">
+        <div class="taux-flag">🇺🇸</div>
+        <div class="taux-bank">Fed · USD</div>
+        <div class="taux-devise">Impact EUR/USD · GBP/USD · AUD/JPY</div>
+        <input class="taux-rate-inp" id="t-fed" placeholder="3.75" type="number" step="0.25" />
+        <select class="sel" id="c-fed" onchange="updateSel(this);updateDivergences()">
+          <option value="">— Cycle</option>
+          <option value="h">🦅 Hawkish — monte</option>
+          <option value="n">→ Pause — maintien</option>
+          <option value="d">🕊 Dovish — baisse</option>
+        </select>
+      </div>
+      <div class="taux-card" style="border-top-color:#0D9E6B">
+        <div class="taux-flag">🇪🇺</div>
+        <div class="taux-bank">BCE · EUR</div>
+        <div class="taux-devise">Impact EUR/USD</div>
+        <input class="taux-rate-inp" id="t-bce" placeholder="2.65" type="number" step="0.25" />
+        <select class="sel" id="c-bce" onchange="updateSel(this);updateDivergences()">
+          <option value="">— Cycle</option>
+          <option value="h">🦅 Hawkish — monte</option>
+          <option value="n">→ Pause — maintien</option>
+          <option value="d">🕊 Dovish — baisse</option>
+        </select>
+      </div>
+      <div class="taux-card" style="border-top-color:#D93025">
+        <div class="taux-flag">🇬🇧</div>
+        <div class="taux-bank">BoE · GBP</div>
+        <div class="taux-devise">Impact GBP/USD</div>
+        <input class="taux-rate-inp" id="t-boe" placeholder="4.50" type="number" step="0.25" />
+        <select class="sel" id="c-boe" onchange="updateSel(this);updateDivergences()">
+          <option value="">— Cycle</option>
+          <option value="h">🦅 Hawkish — monte</option>
+          <option value="n">→ Pause — maintien</option>
+          <option value="d">🕊 Dovish — baisse</option>
+        </select>
+      </div>
+      <div class="taux-card" style="border-top-color:#F59E0B">
+        <div class="taux-flag">🇦🇺</div>
+        <div class="taux-bank">RBA · AUD</div>
+        <div class="taux-devise">Impact AUD/JPY</div>
+        <input class="taux-rate-inp" id="t-rba" placeholder="4.10" type="number" step="0.25" />
+        <select class="sel" id="c-rba" onchange="updateSel(this);updateDivergences()">
+          <option value="">— Cycle</option>
+          <option value="h">🦅 Hawkish — monte</option>
+          <option value="n">→ Pause — maintien</option>
+          <option value="d">🕊 Dovish — baisse</option>
+        </select>
+      </div>
+      <div class="taux-card" style="border-top-color:#7B3FF2">
+        <div class="taux-flag">🇯🇵</div>
+        <div class="taux-bank">BoJ · JPY</div>
+        <div class="taux-devise">Impact AUD/JPY ⚠️ volatile</div>
+        <input class="taux-rate-inp" id="t-boj" placeholder="0.50" type="number" step="0.10" />
+        <select class="sel" id="c-boj" onchange="updateSel(this);updateDivergences()">
+          <option value="">— Cycle</option>
+          <option value="h">🦅 Hawkish — monte</option>
+          <option value="n">→ Pause — maintien</option>
+          <option value="d">🕊 Dovish — baisse</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 2 — DIVERGENCES
+═══════════════════════════════════════ -->
+<div id="tab-divergences" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <div class="sec-title">Divergences de politique monétaire <span class="sec-sub">— Calculées automatiquement depuis les taux</span></div>
+    </div>
+    <div class="alert">⚡ Divergence > 1% = signal fort · Divergence qui s'élargit = tendance durable · Divergence qui se réduit = attention au retournement</div>
+    <div class="div-grid" id="div-grid">
+      <!-- Généré par JS -->
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">2b</div>
+      <div class="sec-title">Spread US10Y-DE10Y <span class="sec-sub">— TradingView : tape "US10Y-DE10Y" · corrélation ~80% avec EUR/USD</span></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Indicateur</th><th>Valeur actuelle</th><th>Tendance</th><th>Signal EUR/USD</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="row-label"><strong>Spread US10Y-DE10Y</strong><span>TradingView · symbole US10Y-DE10Y</span></div></td>
+            <td><input class="inp" id="spread-val" placeholder="ex: +1.85%" style="max-width:120px" /></td>
+            <td>
+              <select class="sel" id="spread-trend" onchange="updateSel(this)">
+                <option value="">— Tendance</option>
+                <option value="up">↑ Spread monte → USD fort</option>
+                <option value="down">↓ Spread baisse → EUR fort</option>
+                <option value="neutre">→ Stable</option>
+              </select>
+            </td>
+            <td>
+              <select class="sel" id="spread-signal" onchange="updateSel(this)">
+                <option value="">— Signal</option>
+                <option value="down">↓ Baissier EUR/USD</option>
+                <option value="up">↑ Haussier EUR/USD</option>
+                <option value="neutre">→ Neutre</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 3 — FEDWATCH
+═══════════════════════════════════════ -->
+<div id="tab-fedwatch" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div class="sec-title">CME FedWatch <span class="sec-sub">— cmegroup.com · probabilités prochaine réunion Fed</span></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Prochaine réunion</th><th>Maintien %</th><th>Hausse %</th><th>Baisse %</th><th>Signal Fed</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><input class="inp" id="fed-date" placeholder="ex: 7 mai 2026" style="max-width:140px" /></td>
+            <td><input class="inp" id="fed-hold" placeholder="ex: 99.5%" style="max-width:90px" /></td>
+            <td><input class="inp" id="fed-hike" placeholder="ex: 0.5%" style="max-width:90px" /></td>
+            <td><input class="inp" id="fed-cut" placeholder="ex: 0.0%" style="max-width:90px" /></td>
+            <td>
+              <select class="sel" id="fed-signal" onchange="updateSel(this)">
+                <option value="">— Signal</option>
+                <option value="h">🦅 Hawkish → USD fort</option>
+                <option value="d">🕊 Dovish → USD faible</option>
+                <option value="n">→ Neutre</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">3b</div>
+      <div class="sec-title">Dot Plot — Projections membres Fed <span class="sec-sub">— federalreserve.gov · 4x par an</span></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Médiane dots 2026</th><th>Médiane dots 2027</th><th>Nombre de baisses anticipées</th><th>Lecture</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><input class="inp" id="dot-2026" placeholder="ex: 3.50%" style="max-width:100px" /></td>
+            <td><input class="inp" id="dot-2027" placeholder="ex: 3.00%" style="max-width:100px" /></td>
+            <td><input class="inp" id="dot-cuts" placeholder="ex: 2 baisses" style="max-width:120px" /></td>
+            <td>
+              <select class="sel" id="dot-signal" onchange="updateSel(this)">
+                <option value="">— Lecture</option>
+                <option value="h">Dots montent → hawkish</option>
+                <option value="d">Dots baissent → dovish</option>
+                <option value="n">Dots stables → neutre</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 4 — COT
+═══════════════════════════════════════ -->
+<div id="tab-cot" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <div class="sec-title">COT Large Speculators <span class="sec-sub">— barchart.com · ligne verte = Large Specs · vendredi soir</span></div>
+    </div>
+    <div class="alert">🟢 Prendre le chiffre VERT sur Barchart (Large Speculators). Ignorer le rouge (Commerciaux) et le bleu (Small Specs).</div>
+    <div class="cot-grid">
+      <div class="cot-card">
+        <div class="cot-flag">🇪🇺</div>
+        <div class="cot-devise">EUR · Euro FX</div>
+        <div class="cot-paire">Impact EUR/USD</div>
+        <input class="cot-inp" id="cot-eur" placeholder="+507" type="number" />
+        <div class="cot-vs"><span>vs sem. préc.</span><input class="cot-vs-inp" id="cot-eur-prev" placeholder="ex: -46758" type="number" /></div>
+        <select class="sel" id="cot-eur-b" onchange="updateSel(this)">
+          <option value="">— Signal</option>
+          <option value="up">↑ Net Long EUR</option>
+          <option value="down">↓ Net Short EUR</option>
+          <option value="neutre">→ Neutre</option>
+        </select>
+      </div>
+      <div class="cot-card">
+        <div class="cot-flag">🇬🇧</div>
+        <div class="cot-devise">GBP · British Pound</div>
+        <div class="cot-paire">Impact GBP/USD</div>
+        <input class="cot-inp" id="cot-gbp" placeholder="-52665" type="number" />
+        <div class="cot-vs"><span>vs sem. préc.</span><input class="cot-vs-inp" id="cot-gbp-prev" placeholder="ex: -58422" type="number" /></div>
+        <select class="sel" id="cot-gbp-b" onchange="updateSel(this)">
+          <option value="">— Signal</option>
+          <option value="up">↑ Net Long GBP</option>
+          <option value="down">↓ Net Short GBP</option>
+          <option value="neutre">→ Neutre</option>
+        </select>
+      </div>
+      <div class="cot-card">
+        <div class="cot-flag">🇦🇺</div>
+        <div class="cot-devise">AUD · Australian Dollar</div>
+        <div class="cot-paire">Impact AUD/JPY</div>
+        <input class="cot-inp" id="cot-aud" placeholder="+81506" type="number" />
+        <div class="cot-vs"><span>vs sem. préc.</span><input class="cot-vs-inp" id="cot-aud-prev" placeholder="ex: -94367" type="number" /></div>
+        <select class="sel" id="cot-aud-b" onchange="updateSel(this)">
+          <option value="">— Signal</option>
+          <option value="up">↑ Net Long AUD</option>
+          <option value="down">↓ Net Short AUD</option>
+          <option value="neutre">→ Neutre</option>
+        </select>
+      </div>
+      <div class="cot-card">
+        <div class="cot-flag">🇯🇵</div>
+        <div class="cot-devise">JPY · Japanese Yen</div>
+        <div class="cot-paire">Impact AUD/JPY ← inversé</div>
+        <input class="cot-inp" id="cot-jpy" placeholder="-72872" type="number" />
+        <div class="cot-vs"><span>vs sem. préc.</span><input class="cot-vs-inp" id="cot-jpy-prev" placeholder="ex: +57901" type="number" /></div>
+        <select class="sel" id="cot-jpy-b" onchange="updateSel(this)">
+          <option value="">— Signal</option>
+          <option value="up">↑ Net Long JPY → baissier AUD/JPY</option>
+          <option value="down">↓ Net Short JPY → haussier AUD/JPY</option>
+          <option value="neutre">→ Neutre</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 5 — SP500 / DXY
+═══════════════════════════════════════ -->
+<div id="tab-sp500" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">5</div>
+      <div class="sec-title">DXY D1 + SP500 / Nasdaq <span class="sec-sub">— TradingView · biais dollar + sentiment risk</span></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Indicateur</th><th>Observation</th><th>Biais / Sentiment</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="row-label"><strong>DXY D1</strong><span>Dollar Index · Weekly range</span></div></td>
+            <td><input class="inp" id="dxy-obs" placeholder="ex: Range 97-101 · sous SMMA50 · baissier" /></td>
+            <td>
+              <select class="sel" id="dxy-biais" onchange="updateSel(this)">
+                <option value="">— Biais</option>
+                <option value="up">↑ Haussier dollar</option>
+                <option value="down">↓ Baissier dollar</option>
+                <option value="neutre">→ Neutre / Range</option>
+              </select>
+            </td>
+            <td><input class="inp" id="dxy-impact" placeholder="ex: Pression baissière EUR/USD et GBP/USD" /></td>
+          </tr>
+          <tr>
+            <td><div class="row-label"><strong>SP500 D1</strong><span>Sentiment risk-on / risk-off</span></div></td>
+            <td><input class="inp" id="sp500-obs" placeholder="ex: ETE inversée confirmée · RSI 55 · risk-on" /></td>
+            <td>
+              <select class="sel" id="sp500-sent" onchange="updateSel(this)">
+                <option value="">— Sentiment</option>
+                <option value="up">📈 Risk-on → AUD/JPY haussier</option>
+                <option value="down">📉 Risk-off → AUD/JPY baissier</option>
+                <option value="neutre">→ Neutre</option>
+              </select>
+            </td>
+            <td>
+              <select class="sel" id="sp500-impact" onchange="updateSel(this)">
+                <option value="">— Impact AUD/JPY</option>
+                <option value="up">↑ Haussier AUD/JPY</option>
+                <option value="down">↓ Baissier AUD/JPY</option>
+                <option value="neutre">→ Neutre</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 6 — LEADING INDICATORS
+═══════════════════════════════════════ -->
+<div id="tab-leading" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">6</div>
+      <div class="sec-title">Leading Indicators <span class="sec-sub">— Anticiper NFP · CPI · PIB avant publication</span></div>
+    </div>
+    <div class="alert">💡 Surprise = Actual − Forecast · Surprise positive USD = dollar haussier · Surprise négative = dollar baissier</div>
+    <div class="leading-grid">
+      <div class="lead-card">
+        <div class="lead-name">📋 ADP Employment</div>
+        <div class="lead-desc">Anticipe le NFP · publié mercredi J-2</div>
+        <div class="lead-row"><div class="lead-label">Forecast</div><input class="lead-inp-sm" id="adp-fc" placeholder="+180k" /></div>
+        <div class="lead-row"><div class="lead-label">Actual</div><input class="lead-inp-sm" id="adp-ac" placeholder="+220k" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="adp-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">↑ NFP fort probable</option>
+            <option value="down">↓ NFP faible probable</option>
+            <option value="neutre">→ Neutre</option>
+          </select>
+        </div>
+      </div>
+      <div class="lead-card">
+        <div class="lead-name">📉 Jobless Claims</div>
+        <div class="lead-desc">Emploi US · publié jeudi · seuil sain &lt;250k</div>
+        <div class="lead-row"><div class="lead-label">Forecast</div><input class="lead-inp-sm" id="jc-fc" placeholder="235k" /></div>
+        <div class="lead-row"><div class="lead-label">Actual</div><input class="lead-inp-sm" id="jc-ac" placeholder="220k" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="jc-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">↑ Emploi solide → hawkish</option>
+            <option value="down">↓ Emploi faible → dovish</option>
+            <option value="neutre">→ Neutre</option>
+          </select>
+        </div>
+      </div>
+      <div class="lead-card">
+        <div class="lead-name">🏭 PPI</div>
+        <div class="lead-desc">Anticipe le CPI · inflation producteurs · 2 sem. avant</div>
+        <div class="lead-row"><div class="lead-label">Forecast</div><input class="lead-inp-sm" id="ppi-fc" placeholder="+0.2%" /></div>
+        <div class="lead-row"><div class="lead-label">Actual</div><input class="lead-inp-sm" id="ppi-ac" placeholder="+0.4%" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="ppi-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">↑ CPI va monter → hawkish</option>
+            <option value="down">↓ Inflation ralentit → dovish</option>
+            <option value="neutre">→ Neutre</option>
+          </select>
+        </div>
+      </div>
+      <div class="lead-card">
+        <div class="lead-name">📊 PMI Composite</div>
+        <div class="lead-desc">Anticipe le PIB · seuil 50 = expansion / contraction</div>
+        <div class="lead-row"><div class="lead-label">US PMI</div><input class="lead-inp-sm" id="pmi-us" placeholder="52.0" /></div>
+        <div class="lead-row"><div class="lead-label">EUR PMI</div><input class="lead-inp-sm" id="pmi-eu" placeholder="50.8" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="pmi-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">US &gt; EUR → USD fort</option>
+            <option value="down">EUR &gt; US → EUR fort</option>
+            <option value="neutre">→ Équilibré</option>
+          </select>
+        </div>
+      </div>
+      <div class="lead-card">
+        <div class="lead-name">🛒 Retail Sales US</div>
+        <div class="lead-desc">Consommation · 70% PIB américain · mi-mois</div>
+        <div class="lead-row"><div class="lead-label">Forecast</div><input class="lead-inp-sm" id="rs-fc" placeholder="+0.3%" /></div>
+        <div class="lead-row"><div class="lead-label">Actual</div><input class="lead-inp-sm" id="rs-ac" placeholder="+0.1%" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="rs-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">↑ Conso forte → hawkish</option>
+            <option value="down">↓ Conso faible → dovish</option>
+            <option value="neutre">→ Conforme</option>
+          </select>
+        </div>
+      </div>
+      <div class="lead-card">
+        <div class="lead-name">💰 Core PCE</div>
+        <div class="lead-desc">Mesure inflation PRÉFÉRÉE de la Fed · objectif &lt;2%</div>
+        <div class="lead-row"><div class="lead-label">Dernier</div><input class="lead-inp-sm" id="pce-ac" placeholder="2.8%" /></div>
+        <div class="lead-row"><div class="lead-label">Tendance</div><input class="lead-inp-sm" id="pce-trend" placeholder="ex: en baisse" /></div>
+        <div class="lead-row"><div class="lead-label">Signal</div>
+          <select class="sel" id="pce-sig" onchange="updateSel(this)" style="min-width:120px">
+            <option value="">—</option>
+            <option value="up">↑ &gt;2% et monte → hawkish</option>
+            <option value="down">↓ Vers 2% → dovish</option>
+            <option value="neutre">→ Stable</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 7 — SAISONNALITÉ
+═══════════════════════════════════════ -->
+<div id="tab-saison" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">7</div>
+      <div class="sec-title">Saisonnalité <span class="sec-sub">— Patterns annuels récurrents · biais statistique mensuel</span></div>
+    </div>
+    <div class="alert">📅 Mois actuel mis en évidence. Ces patterns sont statistiques — ils ne remplacent pas l'analyse technique mais confirment ou infirment le biais.</div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">EUR/USD</div>
+      <div class="saison-grid" id="saison-eur"></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">GBP/USD</div>
+      <div class="saison-grid" id="saison-gbp"></div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">AUD/JPY</div>
+      <div class="saison-grid" id="saison-audjpy"></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">7b</div>
+      <div class="sec-title">Fin de trimestre <span class="sec-sub">— Rééquilibrage institutionnel · dernières 2 semaines de mars · juin · sept · déc</span></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Période</th><th>En fin de trimestre ?</th><th>Flux attendu</th><th>Impact EUR/USD</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="row-label"><strong>Rééquilibrage Q</strong><span>Mi-mars · mi-juin · mi-sept · mi-déc</span></div></td>
+            <td>
+              <select class="sel" id="q-rebal" onchange="updateSel(this)">
+                <option value="">— Position dans le trimestre</option>
+                <option value="up">Oui — dans les 2 dernières semaines</option>
+                <option value="neutre">Non — milieu de trimestre</option>
+              </select>
+            </td>
+            <td><input class="inp" id="q-flux" placeholder="ex: Vente USD · achat EUR probable" /></td>
+            <td>
+              <select class="sel" id="q-impact" onchange="updateSel(this)">
+                <option value="">— Impact</option>
+                <option value="up">↑ Haussier EUR/USD</option>
+                <option value="down">↓ Baissier EUR/USD</option>
+                <option value="neutre">→ Neutre</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB 8 — CALENDRIER ÉCO
+═══════════════════════════════════════ -->
+<div id="tab-news" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">8</div>
+      <div class="sec-title">Calendrier économique <span class="sec-sub">— investing.com · événements rouges uniquement</span></div>
+    </div>
+    <div class="news-grid">
+      <div class="news-card"><div class="news-day">Lundi</div><input class="inp" id="n-lun" placeholder="Événement · heure · devise..." /><br/><br/><select class="sel" id="ni-lun" onchange="updateSel(this)" style="width:100%"><option value="">🔴 Impact fort</option><option value="neutre">🟠 Impact moyen</option><option>⚪ Aucun</option></select></div>
+      <div class="news-card"><div class="news-day">Mardi</div><input class="inp" id="n-mar" placeholder="Événement · heure · devise..." /><br/><br/><select class="sel" id="ni-mar" onchange="updateSel(this)" style="width:100%"><option value="">🔴 Impact fort</option><option value="neutre">🟠 Impact moyen</option><option>⚪ Aucun</option></select></div>
+      <div class="news-card"><div class="news-day">Mercredi</div><input class="inp" id="n-mer" placeholder="Événement · heure · devise..." /><br/><br/><select class="sel" id="ni-mer" onchange="updateSel(this)" style="width:100%"><option value="">🔴 Impact fort</option><option value="neutre">🟠 Impact moyen</option><option>⚪ Aucun</option></select></div>
+      <div class="news-card"><div class="news-day">Jeudi</div><input class="inp" id="n-jeu" placeholder="Événement · heure · devise..." /><br/><br/><select class="sel" id="ni-jeu" onchange="updateSel(this)" style="width:100%"><option value="">🔴 Impact fort</option><option value="neutre">🟠 Impact moyen</option><option>⚪ Aucun</option></select></div>
+      <div class="news-card"><div class="news-day">Vendredi</div><input class="inp" id="n-ven" placeholder="Événement · heure · devise..." /><br/><br/><select class="sel" id="ni-ven" onchange="updateSel(this)" style="width:100%"><option value="">🔴 Impact fort</option><option value="neutre">🟠 Impact moyen</option><option>⚪ Aucun</option></select></div>
+      <div class="news-card major"><div class="news-day">⚡ Événement majeur</div><input class="inp" id="n-maj" placeholder="NFP · CPI · Décision Fed/BCE · Dot Plot..." style="border-color:#FECACA" /><br/><br/><select class="sel" id="ni-maj" onchange="updateSel(this)" style="width:100%;border-color:#FECACA"><option value="down">🔴 Éviter 30 min avant/après</option><option value="neutre">🟠 Surveiller</option></select></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB SYNTHESE
+═══════════════════════════════════════ -->
+<div id="tab-synthese" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--green)">✓</div>
+      <div class="sec-title">Synthèse — Biais de la semaine par paire</div>
+    </div>
+    <div class="synth-grid">
+      <div class="synth-card" id="sc-eur">
+        <div class="synth-pair">EUR/USD 🇪🇺🇺🇸</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Facteurs : Taux Fed/BCE · Divergence · Spread · COT EUR · DXY · Leading</div>
+        <select class="sel" id="s-eur" onchange="updateSel(this);updateCard('sc-eur',this.value)" style="width:100%;margin-bottom:10px">
+          <option value="">— Biais semaine</option>
+          <option value="up">↑ Haussier</option>
+          <option value="down">↓ Baissier</option>
+          <option value="neutre">→ Neutre</option>
+          <option value="range">↔ Pas de trade</option>
+        </select>
+        <textarea class="synth-note" id="note-eur" placeholder="Confluences · niveaux clés · divergences identifiées..."></textarea>
+      </div>
+      <div class="synth-card" id="sc-gbp">
+        <div class="synth-pair">GBP/USD 🇬🇧🇺🇸</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Facteurs : Taux Fed/BoE · COT GBP · DXY · Données UK</div>
+        <select class="sel" id="s-gbp" onchange="updateSel(this);updateCard('sc-gbp',this.value)" style="width:100%;margin-bottom:10px">
+          <option value="">— Biais semaine</option>
+          <option value="up">↑ Haussier</option>
+          <option value="down">↓ Baissier</option>
+          <option value="neutre">→ Neutre</option>
+          <option value="range">↔ Pas de trade</option>
+        </select>
+        <textarea class="synth-note" id="note-gbp" placeholder="Confluences · niveaux clés · divergences identifiées..."></textarea>
+      </div>
+      <div class="synth-card" id="sc-audjpy">
+        <div class="synth-pair">AUD/JPY 🇦🇺🇯🇵</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Facteurs : Taux RBA/BoJ · COT AUD+JPY · SP500 risk · Commodités</div>
+        <select class="sel" id="s-audjpy" onchange="updateSel(this);updateCard('sc-audjpy',this.value)" style="width:100%;margin-bottom:10px">
+          <option value="">— Biais semaine</option>
+          <option value="up">↑ Haussier</option>
+          <option value="down">↓ Baissier</option>
+          <option value="neutre">→ Neutre</option>
+          <option value="range">↔ Pas de trade</option>
+        </select>
+        <textarea class="synth-note" id="note-audjpy" placeholder="Confluences · niveaux clés · divergences identifiées..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--blue)">📋</div>
+      <div class="sec-title">Score macro — Alignement des signaux</div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Paire</th><th>Taux/Diverg.</th><th>COT</th><th>DXY/SP500</th><th>Leading</th><th>Saisonnalité</th><th>Score global</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>EUR/USD</strong></td>
+            <td><select class="sel" id="sc-eur-taux" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-eur-cot" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-eur-dxy" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-eur-lead" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-eur-sais" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td id="sc-eur-score" style="font-family:'JetBrains Mono',monospace;font-weight:700">—</td>
+          </tr>
+          <tr>
+            <td><strong>GBP/USD</strong></td>
+            <td><select class="sel" id="sc-gbp-taux" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-gbp-cot" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-gbp-dxy" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-gbp-lead" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-gbp-sais" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td id="sc-gbp-score" style="font-family:'JetBrains Mono',monospace;font-weight:700">—</td>
+          </tr>
+          <tr>
+            <td><strong>AUD/JPY</strong></td>
+            <td><select class="sel" id="sc-audjpy-taux" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-audjpy-cot" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-audjpy-dxy" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-audjpy-lead" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td><select class="sel" id="sc-audjpy-sais" onchange="updateSel(this);calcScore()"><option value="">—</option><option value="up">↑</option><option value="down">↓</option><option value="neutre">→</option></select></td>
+            <td id="sc-audjpy-score" style="font-family:'JetBrains Mono',monospace;font-weight:700">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB DEFINITIONS
+═══════════════════════════════════════ -->
+<div id="tab-definitions" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--purple)">📖</div>
+      <div class="sec-title">Dictionnaire Macro <span class="sec-sub">— Clique sur un terme pour voir la définition complète</span></div>
+    </div>
+    <input type="text" class="def-search" id="def-search" placeholder="🔍  Rechercher un terme..." oninput="filterDefs()" />
+    <div id="def-container"></div>
+    <div class="no-results" id="def-no-results" style="display:none">Aucun terme trouvé</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB HISTORIQUE
+═══════════════════════════════════════ -->
+<div id="tab-historique" style="display:none">
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--text3)">🕐</div>
+      <div class="sec-title">Historique des analyses <span class="sec-sub">— Cliquer pour recharger</span></div>
+    </div>
+    <div class="hist-wrap" id="hist-list">
+      <div class="empty-hist">Aucune analyse sauvegardée</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+const KEY = 'nassim_macro_v2';
+
+// ══ TABS ══
+const TABS = ['taux','divergences','fedwatch','cot','sp500','leading','saison','news','synthese','definitions','historique'];
+function showTab(t) {
+  TABS.forEach(x => { document.getElementById('tab-'+x).style.display = x === t ? 'block' : 'none'; });
+  document.querySelectorAll('.nav-btn').forEach((b,i) => { b.classList.toggle('active', TABS[i] === t); });
+  if (t === 'divergences') updateDivergences();
+  if (t === 'historique') renderHistory();
+  if (t === 'definitions') renderDefs(document.getElementById('def-search')?.value || '');
+}
+
+// ══ SELECT COLORS ══
+function updateSel(sel) {
+  const v = sel.value;
+  sel.className = 'sel';
+  if (v === 'up' || v === 'h') sel.classList.add('up');
+  else if (v === 'down' || v === 'd') sel.classList.add('down');
+  else if (v === 'n' || v === 'neutre' || v === 'range') sel.classList.add('neutre');
+}
+
+// ══ CARD COLOR ══
+function updateCard(id, val) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  c.className = 'synth-card';
+  if (val === 'up') c.classList.add('up');
+  else if (val === 'down') c.classList.add('down');
+  else if (val === 'neutre' || val === 'range') c.classList.add('neutre');
+}
+
+// ══ DIVERGENCES AUTO ══
+function updateDivergences() {
+  const fed = parseFloat(document.getElementById('t-fed').value) || 0;
+  const bce = parseFloat(document.getElementById('t-bce').value) || 0;
+  const boe = parseFloat(document.getElementById('t-boe').value) || 0;
+  const rba = parseFloat(document.getElementById('t-rba').value) || 0;
+  const boj = parseFloat(document.getElementById('t-boj').value) || 0;
+  const cFed = document.getElementById('c-fed').value;
+  const cBce = document.getElementById('c-bce').value;
+  const cBoe = document.getElementById('c-boe').value;
+  const cRba = document.getElementById('c-rba').value;
+  const cBoj = document.getElementById('c-boj').value;
+
+  const pairs = [
+    { pair: 'EUR/USD 🇪🇺🇺🇸', b1: 'Fed', r1: fed, c1: cFed, b2: 'BCE', r2: bce, c2: cBce,
+      biais: () => { const d = fed - bce; if (d > 1) return { txt: '↓ Baissier EUR/USD', cls: 'down' }; if (d < -1) return { txt: '↑ Haussier EUR/USD', cls: 'up' }; return { txt: '→ Neutre', cls: 'neutre' }; } },
+    { pair: 'GBP/USD 🇬🇧🇺🇸', b1: 'Fed', r1: fed, c1: cFed, b2: 'BoE', r2: boe, c2: cBoe,
+      biais: () => { const d = fed - boe; if (d > 1) return { txt: '↓ Baissier GBP/USD', cls: 'down' }; if (d < -1) return { txt: '↑ Haussier GBP/USD', cls: 'up' }; return { txt: '→ Neutre', cls: 'neutre' }; } },
+    { pair: 'AUD/JPY 🇦🇺🇯🇵', b1: 'RBA', r1: rba, c1: cRba, b2: 'BoJ', r2: boj, c2: cBoj,
+      biais: () => { const d = rba - boj; if (d > 2) return { txt: '↑ Haussier AUD/JPY', cls: 'up' }; if (d < 0) return { txt: '↓ Baissier AUD/JPY', cls: 'down' }; return { txt: '→ Neutre', cls: 'neutre' }; } },
+  ];
+
+  const cycleLabel = { h: '🦅 Hawkish', n: '→ Pause', d: '🕊 Dovish', '': '—' };
+  const cycleColor = { h: 'var(--red)', n: 'var(--amber)', d: 'var(--green)', '': 'var(--text3)' };
+
+  document.getElementById('div-grid').innerHTML = pairs.map(p => {
+    const diff = (p.r1 - p.r2).toFixed(2);
+    const absDiff = Math.abs(diff);
+    const diffCls = diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'neu';
+    const b = p.biais();
+    return `<div class="div-card">
+      <div class="div-pair">${p.pair}</div>
+      <div class="div-row"><div class="div-bank">${p.b1}</div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:${cycleColor[p.c1]}">${p.r1 ? p.r1+'%' : '—'} · ${cycleLabel[p.c1]}</span></div>
+      <div class="div-row"><div class="div-bank">${p.b2}</div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:${cycleColor[p.c2]}">${p.r2 ? p.r2+'%' : '—'} · ${cycleLabel[p.c2]}</span></div>
+      <div style="text-align:center;margin:10px 0">
+        <span class="diff-badge ${diffCls}">Différentiel : ${diff > 0 ? '+' : ''}${diff}%</span>
+        ${absDiff > 1 ? '<span style="font-size:10px;color:var(--green);margin-left:6px;font-weight:700">⚡ Signal fort</span>' : ''}
+      </div>
+      <div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;text-align:center;background:${b.cls==='up'?'var(--green-bg)':b.cls==='down'?'var(--red-bg)':'var(--amber-bg)'};color:${b.cls==='up'?'var(--green)':b.cls==='down'?'var(--red)':'var(--amber)'}">${b.txt}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ SAISONNALITE ══
+const MONTHS = ['Jan','Fév','Mar','Avr','Mai','Jun','Juil','Aoû','Sep','Oct','Nov','Déc'];
+const SAISON = {
+  eur:    ['up','neutre','neutre','down','neutre','neutre','neutre','neutre','down','neutre','neutre','up'],
+  gbp:    ['neutre','neutre','up','neutre','neutre','down','neutre','neutre','neutre','neutre','neutre','neutre'],
+  audjpy: ['up','neutre','neutre','neutre','neutre','neutre','neutre','down','down','neutre','neutre','up'],
+};
+function renderSaison() {
+  const now = new Date().getMonth();
+  ['eur','gbp','audjpy'].forEach(k => {
+    document.getElementById('saison-'+k).innerHTML = MONTHS.map((m,i) => {
+      const s = SAISON[k][i];
+      const icon = s === 'up' ? '↑' : s === 'down' ? '↓' : '→';
+      return `<div class="saison-cell ${i === now ? 'current' : ''}">
+        <div class="saison-month">${m}</div>
+        <div class="saison-dot ${s}">${icon}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ══ SCORE ══
+function calcScore() {
+  ['eur','gbp','audjpy'].forEach(p => {
+    const ids = [`sc-${p}-taux`,`sc-${p}-cot`,`sc-${p}-dxy`,`sc-${p}-lead`,`sc-${p}-sais`];
+    const vals = ids.map(id => document.getElementById(id)?.value || '');
+    const ups = vals.filter(v => v === 'up').length;
+    const downs = vals.filter(v => v === 'down').length;
+    const total = vals.filter(v => v !== '').length;
+    const el = document.getElementById(`sc-${p}-score`);
+    if (!el || total === 0) return;
+    if (ups > downs && ups >= 3) el.innerHTML = `<span style="color:var(--green)">↑ ${ups}/${total} Haussier</span>`;
+    else if (downs > ups && downs >= 3) el.innerHTML = `<span style="color:var(--red)">↓ ${downs}/${total} Baissier</span>`;
+    else if (ups === downs) el.innerHTML = `<span style="color:var(--amber)">→ ${total}/5 Neutre</span>`;
+    else el.innerHTML = `<span style="color:var(--text3)">${total}/5 remplis</span>`;
+  });
+}
+
+// ══ SAVE / LOAD ══
+function getData() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  return {
+    date: g('weekDate'),
+    taux: { fed: g('t-fed'), bce: g('t-bce'), boe: g('t-boe'), rba: g('t-rba'), boj: g('t-boj'), cFed: g('c-fed'), cBce: g('c-bce'), cBoe: g('c-boe'), cRba: g('c-rba'), cBoj: g('c-boj') },
+    spread: { val: g('spread-val'), trend: g('spread-trend'), signal: g('spread-signal') },
+    fedwatch: { date: g('fed-date'), hold: g('fed-hold'), hike: g('fed-hike'), cut: g('fed-cut'), signal: g('fed-signal'), dot26: g('dot-2026'), dot27: g('dot-2027'), cuts: g('dot-cuts'), dotSig: g('dot-signal') },
+    cot: { eur: g('cot-eur'), eurP: g('cot-eur-prev'), eurB: g('cot-eur-b'), gbp: g('cot-gbp'), gbpP: g('cot-gbp-prev'), gbpB: g('cot-gbp-b'), aud: g('cot-aud'), audP: g('cot-aud-prev'), audB: g('cot-aud-b'), jpy: g('cot-jpy'), jpyP: g('cot-jpy-prev'), jpyB: g('cot-jpy-b') },
+    sp500: { dxyObs: g('dxy-obs'), dxyB: g('dxy-biais'), dxyImp: g('dxy-impact'), spObs: g('sp500-obs'), spSent: g('sp500-sent'), spImp: g('sp500-impact') },
+    leading: { adpFc: g('adp-fc'), adpAc: g('adp-ac'), adpSig: g('adp-sig'), jcFc: g('jc-fc'), jcAc: g('jc-ac'), jcSig: g('jc-sig'), ppiFc: g('ppi-fc'), ppiAc: g('ppi-ac'), ppiSig: g('ppi-sig'), pmiUs: g('pmi-us'), pmiEu: g('pmi-eu'), pmiSig: g('pmi-sig'), rsFc: g('rs-fc'), rsAc: g('rs-ac'), rsSig: g('rs-sig'), pceAc: g('pce-ac'), pceTrend: g('pce-trend'), pceSig: g('pce-sig') },
+    news: { lun: g('n-lun'), mar: g('n-mar'), mer: g('n-mer'), jeu: g('n-jeu'), ven: g('n-ven'), maj: g('n-maj') },
+    synth: { eur: g('s-eur'), noteEur: g('note-eur'), gbp: g('s-gbp'), noteGbp: g('note-gbp'), audjpy: g('s-audjpy'), noteAudjpy: g('note-audjpy') },
+    score: { eurT: g('sc-eur-taux'), eurC: g('sc-eur-cot'), eurD: g('sc-eur-dxy'), eurL: g('sc-eur-lead'), eurS: g('sc-eur-sais'), gbpT: g('sc-gbp-taux'), gbpC: g('sc-gbp-cot'), gbpD: g('sc-gbp-dxy'), gbpL: g('sc-gbp-lead'), gbpS: g('sc-gbp-sais'), ajT: g('sc-audjpy-taux'), ajC: g('sc-audjpy-cot'), ajD: g('sc-audjpy-dxy'), ajL: g('sc-audjpy-lead'), ajS: g('sc-audjpy-sais') },
+    ts: Date.now()
+  };
+}
+
+function setData(d) {
+  const s = (id, val) => { const e = document.getElementById(id); if (!e || val === undefined) return; e.value = val || ''; if (e.tagName === 'SELECT') updateSel(e); };
+  s('weekDate', d.date);
+  if (d.taux) { s('t-fed',d.taux.fed);s('t-bce',d.taux.bce);s('t-boe',d.taux.boe);s('t-rba',d.taux.rba);s('t-boj',d.taux.boj);s('c-fed',d.taux.cFed);s('c-bce',d.taux.cBce);s('c-boe',d.taux.cBoe);s('c-rba',d.taux.cRba);s('c-boj',d.taux.cBoj); }
+  if (d.spread) { s('spread-val',d.spread.val);s('spread-trend',d.spread.trend);s('spread-signal',d.spread.signal); }
+  if (d.fedwatch) { s('fed-date',d.fedwatch.date);s('fed-hold',d.fedwatch.hold);s('fed-hike',d.fedwatch.hike);s('fed-cut',d.fedwatch.cut);s('fed-signal',d.fedwatch.signal);s('dot-2026',d.fedwatch.dot26);s('dot-2027',d.fedwatch.dot27);s('dot-cuts',d.fedwatch.cuts);s('dot-signal',d.fedwatch.dotSig); }
+  if (d.cot) { s('cot-eur',d.cot.eur);s('cot-eur-prev',d.cot.eurP);s('cot-eur-b',d.cot.eurB);s('cot-gbp',d.cot.gbp);s('cot-gbp-prev',d.cot.gbpP);s('cot-gbp-b',d.cot.gbpB);s('cot-aud',d.cot.aud);s('cot-aud-prev',d.cot.audP);s('cot-aud-b',d.cot.audB);s('cot-jpy',d.cot.jpy);s('cot-jpy-prev',d.cot.jpyP);s('cot-jpy-b',d.cot.jpyB); }
+  if (d.sp500) { s('dxy-obs',d.sp500.dxyObs);s('dxy-biais',d.sp500.dxyB);s('dxy-impact',d.sp500.dxyImp);s('sp500-obs',d.sp500.spObs);s('sp500-sent',d.sp500.spSent);s('sp500-impact',d.sp500.spImp); }
+  if (d.news) { s('n-lun',d.news.lun);s('n-mar',d.news.mar);s('n-mer',d.news.mer);s('n-jeu',d.news.jeu);s('n-ven',d.news.ven);s('n-maj',d.news.maj); }
+  if (d.leading) { s('adp-fc',d.leading.adpFc);s('adp-ac',d.leading.adpAc);s('adp-sig',d.leading.adpSig);s('jc-fc',d.leading.jcFc);s('jc-ac',d.leading.jcAc);s('jc-sig',d.leading.jcSig);s('ppi-fc',d.leading.ppiFc);s('ppi-ac',d.leading.ppiAc);s('ppi-sig',d.leading.ppiSig);s('pmi-us',d.leading.pmiUs);s('pmi-eu',d.leading.pmiEu);s('pmi-sig',d.leading.pmiSig);s('rs-fc',d.leading.rsFc);s('rs-ac',d.leading.rsAc);s('rs-sig',d.leading.rsSig);s('pce-ac',d.leading.pceAc);s('pce-trend',d.leading.pceTrend);s('pce-sig',d.leading.pceSig); }
+  if (d.synth) { s('s-eur',d.synth.eur);s('note-eur',d.synth.noteEur);s('s-gbp',d.synth.gbp);s('note-gbp',d.synth.noteGbp);s('s-audjpy',d.synth.audjpy);s('note-audjpy',d.synth.noteAudjpy);['eur','gbp','audjpy'].forEach(p => { const sel = document.getElementById('s-'+p); if (sel) updateCard('sc-'+p, sel.value); }); }
+  if (d.score) { ['eur','gbp','audjpy'].forEach(p => { const prefix = p === 'audjpy' ? 'aj' : p; ['taux','cot','dxy','lead','sais'].forEach(cat => { const key = prefix + cat.charAt(0).toUpperCase() + cat.slice(1); if (d.score[key]) s(`sc-${p}-${cat}`, d.score[key]); }); }); calcScore(); }
+  updateDivergences();
+}
+
+function saveAnalysis() {
+  const data = getData();
+  if (!data.date) { alert('Ajoute la date de la semaine avant de sauvegarder.'); return; }
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { hist = []; }
+  const idx = hist.findIndex(h => h.date === data.date);
+  if (idx >= 0) {
+    hist[idx] = data;
+  } else {
+    hist.unshift(data);
+  }
+  localStorage.setItem(KEY, JSON.stringify(hist));
+  // Sauvegarder aussi le brouillon courant
+  localStorage.setItem(KEY + '_draft', JSON.stringify(data));
+  const ok = document.getElementById('save-ok');
+  ok.style.opacity = '1';
+  setTimeout(() => ok.style.opacity = '0', 2500);
+}
+
+function resetForm() {
+  if (!confirm('Réinitialiser le formulaire ? Les données non sauvegardées seront perdues.')) return;
+  document.querySelectorAll('input[type=text],input[type=number],input:not([type]),textarea').forEach(e => e.value = '');
+  document.querySelectorAll('select').forEach(e => { e.value = ''; e.className = 'sel'; });
+  document.querySelectorAll('.synth-card').forEach(c => c.className = 'synth-card');
+  document.getElementById('weekDate').value = '';
+  localStorage.removeItem(KEY + '_draft');
+  updateDivergences();
+}
+
+function renderHistory() {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { hist = []; }
+  const el = document.getElementById('hist-list');
+  if (!hist.length) {
+    el.innerHTML = '<div class="empty-hist">Aucune analyse sauvegardée · Remplis le formulaire et clique sur 💾 Sauvegarder</div>';
+    return;
+  }
+  const bCls = { up:'up', down:'down', neutre:'neutre', range:'range', '':'empty' };
+  const bTxt = { up:'↑ Haussier', down:'↓ Baissier', neutre:'→ Neutre', range:'↔ Pas de trade', '':'—' };
+  el.innerHTML = hist.map((h, i) => {
+    const s = h.synth || {};
+    return `<div class="hist-item" onclick="loadFromHistory(${i})">
+      <div>
+        <div class="hist-date">${h.date}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${new Date(h.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <div class="hist-badges">
+        <span class="hbadge ${bCls[s.eur||'']||'empty'}">EUR/USD ${bTxt[s.eur||'']||'—'}</span>
+        <span class="hbadge ${bCls[s.gbp||'']||'empty'}">GBP/USD ${bTxt[s.gbp||'']||'—'}</span>
+        <span class="hbadge ${bCls[s.audjpy||'']||'empty'}">AUD/JPY ${bTxt[s.audjpy||'']||'—'}</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button onclick="event.stopPropagation();loadFromHistory(${i})" style="font-size:11px;font-weight:600;padding:5px 12px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue);border-radius:7px;cursor:pointer">📂 Charger</button>
+        <span class="hist-del" onclick="event.stopPropagation();delHist(${i})">✕</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadFromHistory(i) {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return; }
+  const data = hist[i];
+  if (!data) return;
+  setData(data);
+  // Marquer l'entrée active
+  document.querySelectorAll('.hist-item').forEach((el, idx) => {
+    el.style.background = idx === i ? '#EBF1FF' : '';
+  });
+  showTab('taux');
+  // Notification
+  const ok = document.getElementById('save-ok');
+  ok.textContent = '✓ Analyse chargée';
+  ok.style.opacity = '1';
+  setTimeout(() => { ok.style.opacity = '0'; ok.textContent = '✓ Sauvegardé'; }, 2500);
+}
+
+function delHist(i) {
+  if (!confirm('Supprimer cette analyse ?')) return;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { hist = []; }
+  hist.splice(i, 1);
+  localStorage.setItem(KEY, JSON.stringify(hist));
+  renderHistory();
+}
+
+// Auto-sauvegarder le brouillon toutes les 30 secondes
+setInterval(() => {
+  const data = getData();
+  if (data.date) {
+    localStorage.setItem(KEY + '_draft', JSON.stringify(data));
+  }
+}, 30000);
+
+// Restaurer le brouillon au chargement de la page
+function restoreDraft() {
+  try {
+    const draft = localStorage.getItem(KEY + '_draft');
+    if (draft) {
+      const data = JSON.parse(draft);
+      setData(data);
+    }
+  } catch(e) {}
+}
+
+// ══ DEFINITIONS ══
+const DEFS = [
+  // BANQUES CENTRALES
+  { cat: 'Banques Centrales', term: 'Banque Centrale', badge: '🏦', badgeColor: '#1D5FCC', preview: 'Institution qui contrôle la politique monétaire d\'un pays',
+    def: 'Une banque centrale est l\'institution qui contrôle la politique monétaire d\'un pays ou d\'une zone économique. Elle a deux outils principaux : les taux d\'intérêt (le prix de l\'argent) et la masse monétaire (combien d\'argent circule dans l\'économie).',
+    example: 'La Fed contrôle l\'USD, la BCE contrôle l\'EUR, la BoE contrôle le GBP, la BoJ contrôle le JPY, la RBA contrôle l\'AUD.',
+    retenir: 'Banque centrale = contrôle les taux = contrôle la devise. C\'est le moteur fondamental des grandes tendances Forex.' },
+
+  { cat: 'Banques Centrales', term: 'Hawkish 🦅', badge: 'POLITIQUE', badgeColor: '#D93025', preview: 'Banque centrale inquiète de l\'inflation, prête à monter les taux',
+    def: 'Une banque centrale est hawkish (faucon) quand elle est préoccupée par l\'inflation et qu\'elle est prête à monter les taux pour la contrôler. Elle signale sa position via ses discours, communiqués et décisions.',
+    example: 'Signaux hawkish : discours sur l\'inflation trop élevée, ouverture à de nouvelles hausses, réduction du bilan (QT), ton ferme du président. → La Fed en 2022 était ultra hawkish = dollar très fort.',
+    retenir: 'Hawkish = inflation → monte les taux → devise se renforce → BULLISH sur la devise.' },
+
+  { cat: 'Banques Centrales', term: 'Dovish 🕊', badge: 'POLITIQUE', badgeColor: '#0F9D6B', preview: 'Banque centrale inquiète de la croissance, prête à baisser les taux',
+    def: 'Une banque centrale est dovish (colombe) quand elle est préoccupée par la croissance économique ou le chômage et qu\'elle est prête à baisser les taux pour stimuler l\'économie.',
+    example: 'Signaux dovish : discours sur la faiblesse de l\'économie, ouverture à des baisses de taux, augmentation du bilan (QE), ton accommodant. → La BCE en 2022 était dovish = euro faible.',
+    retenir: 'Dovish = croissance faible → baisse les taux → devise se déprécie → BEARISH sur la devise.' },
+
+  { cat: 'Banques Centrales', term: 'Taux Directeurs', badge: 'TAUX', badgeColor: '#E8960A', preview: 'Le prix de l\'argent fixé par la banque centrale',
+    def: 'Le taux directeur est le taux d\'intérêt fixé par la banque centrale. Il détermine le coût auquel les banques commerciales empruntent de l\'argent. Plus ce taux est élevé, plus l\'argent est cher, plus la devise est attractive pour les investisseurs.',
+    example: 'Fed à 3.75% vs BCE à 2.65% = différentiel de +1.10% en faveur du dollar → les investisseurs préfèrent placer en USD → EUR/USD baissier.',
+    retenir: 'Devise avec le taux le plus élevé = devise la plus attractive pour les investisseurs internationaux.' },
+
+  { cat: 'Banques Centrales', term: 'Différentiel de Taux', badge: 'TAUX', badgeColor: '#E8960A', preview: 'Écart entre les taux de deux banques centrales',
+    def: 'Le différentiel de taux est l\'écart entre les taux directeurs de deux banques centrales sur une même paire. C\'est l\'un des moteurs les plus puissants des tendances Forex à moyen terme.',
+    example: 'Si Fed = 5.25% et BCE = 3.00% → différentiel = +2.25% en faveur du dollar → biais baissier EUR/USD. Si différentiel > 1% = signal fort.',
+    retenir: 'Différentiel > 1% = tendance durable probable. La devise avec le taux le plus élevé attire les capitaux.' },
+
+  { cat: 'Banques Centrales', term: 'QE — Quantitative Easing', badge: 'POLITIQUE', badgeColor: '#7B3FF2', preview: 'Banque centrale qui achète des actifs pour injecter des liquidités',
+    def: 'Le Quantitative Easing est une politique monétaire où la banque centrale achète massivement des obligations et actifs financiers pour injecter des liquidités dans l\'économie. C\'est une politique dovish extrême.',
+    example: 'La Fed a fait du QE massif en 2020 (COVID) → bilan explose → dollar s\'affaiblit. Annonce de QE = signal très dovish sur la devise.',
+    retenir: 'QE = impression d\'argent = dovish = devise qui s\'affaiblit.' },
+
+  { cat: 'Banques Centrales', term: 'QT — Quantitative Tightening', badge: 'POLITIQUE', badgeColor: '#D93025', preview: 'Banque centrale qui réduit son bilan pour retirer des liquidités',
+    def: 'Le Quantitative Tightening est l\'inverse du QE. La banque centrale vend des actifs de son bilan pour retirer des liquidités de l\'économie. C\'est une politique hawkish.',
+    example: 'Fed annonce QT en 2022 → retrait de liquidités → dollar se renforce. QT + hausse de taux = double signal hawkish très fort.',
+    retenir: 'QT = retrait de liquidités = hawkish = devise qui se renforce.' },
+
+  { cat: 'Banques Centrales', term: 'Dot Plot', badge: 'FED', badgeColor: '#1D5FCC', preview: 'Graphique des projections de taux des membres de la Fed',
+    def: 'Le Dot Plot est un graphique publié 4 fois par an par la Fed qui montre les projections de taux de chaque membre du comité pour les 3 prochaines années. La médiane des dots indique la direction probable de la politique monétaire.',
+    example: 'Si la médiane des dots monte (ex: de 3.25% à 3.75%) → les membres prévoient des hausses → signal hawkish → dollar haussier. Publié en mars, juin, septembre, décembre.',
+    retenir: 'Dots montent = Fed hawkish. Dots baissent = Fed dovish. C\'est le meilleur indicateur des intentions futures de la Fed.' },
+
+  { cat: 'Banques Centrales', term: 'Fedspeak', badge: 'FED', badgeColor: '#1D5FCC', preview: 'Discours des membres de la Fed entre les réunions officielles',
+    def: 'Le Fedspeak désigne les discours et déclarations publiques des membres de la Fed entre les réunions officielles du FOMC. Ces discours bougent souvent le marché car ils donnent des signaux sur les intentions futures.',
+    example: 'Powell dit "nous sommes ouverts à de nouvelles hausses si nécessaire" → marché réagit hawkish → dollar monte même sans décision officielle. Sur Investing.com : cherche "Fed Chair Powell Speech".',
+    retenir: 'Les intentions futures comptent plus que la décision du jour. Un discours peut être aussi puissant qu\'une décision de taux.' },
+
+  // DIVERGENCES
+  { cat: 'Divergences de Politique Monétaire', term: 'Divergence Monétaire', badge: 'COURS 2', badgeColor: '#7B3FF2', preview: 'Deux banques centrales qui vont dans des directions opposées',
+    def: 'Une divergence de politique monétaire existe quand deux pays ont des cycles économiques différents et donc des politiques de taux différentes. C\'est le carburant des grandes tendances Forex qui durent des semaines, des mois, parfois des années.',
+    example: '2022 : Fed monte agressivement (0% → 5.25%) pendant que BCE tarde. Résultat : EUR/USD de 1.15 à 0.96 en 9 mois = -1900 pips. Divergence maximale = mouvement maximal.',
+    retenir: 'Divergence confirmée = vent dans le dos. Nage dans le sens du courant macro = bien plus facile que trader contre.' },
+
+  { cat: 'Divergences de Politique Monétaire', term: 'Spread US10Y-DE10Y', badge: 'INDICATEUR', badgeColor: '#1D5FCC', preview: 'Différence entre taux obligataires US et allemands',
+    def: 'Le spread US10Y-DE10Y est la différence entre le rendement des obligations d\'État américaines à 10 ans et le Bund allemand à 10 ans. Il a une corrélation de ~80% avec EUR/USD et est le meilleur indicateur macro avancé pour cette paire.',
+    example: 'Sur TradingView : tape "US10Y-DE10Y". Si ce spread monte → le dollar est plus attractif → biais baissier EUR/USD. Si baisse → euro plus attractif → biais haussier EUR/USD.',
+    retenir: 'Spread US10Y-DE10Y monte = EUR/USD baisse. Corrélation quasi parfaite dans 80% des cas. Regarde chaque lundi.' },
+
+  { cat: 'Divergences de Politique Monétaire', term: 'BoJ — Risque de retournement', badge: '⚠️ CRITIQUE', badgeColor: '#D93025', preview: 'Toute hausse surprise BoJ = violence extrême sur AUD/JPY',
+    def: 'La Banque du Japon maintient des taux proches de zéro depuis plus de 20 ans. Cette divergence permanente avec les autres banques soutient AUD/JPY haussier en temps normal. Mais quand la BoJ décide de monter ses taux (rare), le mouvement est violent et brutal.',
+    example: 'Juillet 2024 : BoJ monte ses taux de manière inattendue → AUD/JPY perd 1200 pips en quelques semaines. Les traders short JPY ont été dévastés. C\'est le risque principal sur AUD/JPY.',
+    retenir: 'BoJ hawkish surprise = liquidation de carry trade = AUD/JPY peut perdre 500-1000 pips en jours. Toujours surveiller les discours de la BoJ.' },
+
+  // COT
+  { cat: 'COT — Positionnement Institutionnel', term: 'COT Report', badge: 'COURS 3', badgeColor: '#7B3FF2', preview: 'Rapport hebdomadaire CFTC sur les positions des gros acteurs',
+    def: 'Le Commitment of Traders est un rapport hebdomadaire publié par la CFTC (régulateur américain). Il montre le positionnement net de 3 catégories d\'acteurs sur les marchés à terme : Commerciaux (hedgers), Large Speculators (hedge funds), et Small Speculators (retail).',
+    example: 'Publié chaque vendredi à 21h30 heure française. Données du mardi précédent → délai de 3 jours. Sur Barchart.com → ligne VERTE = Large Speculators (celle qu\'on lit).',
+    retenir: 'COT = espionner les institutions légalement. Quand les hedge funds bougent, le marché suit. Lit le chiffre vert sur Barchart.' },
+
+  { cat: 'COT — Positionnement Institutionnel', term: 'Large Speculators', badge: 'COT', badgeColor: '#0F9D6B', preview: 'Hedge funds et gestionnaires de fonds → le plus prédictif',
+    def: 'Les Large Speculators (Non-Commercials) sont les hedge funds et gestionnaires de fonds qui spéculent pour réaliser des profits. Leur positionnement est le plus prédictif des mouvements de marché car ce sont eux qui font bouger les cours.',
+    example: 'Large Specs net long EUR +60K = les hedge funds croient en une appréciation de l\'euro → biais haussier EUR/USD. Net short GBP -52K = ils parient sur la baisse de la livre → biais baissier GBP/USD.',
+    retenir: 'Net Position = Longs - Shorts. Positif = haussier. Négatif = baissier. C\'est la seule ligne COT qui compte pour toi.' },
+
+  { cat: 'COT — Positionnement Institutionnel', term: 'Signal COT Extrême', badge: 'SIGNAL', badgeColor: '#E8960A', preview: 'Position dans les 10% les plus extrêmes = retournement probable',
+    def: 'Quand le positionnement net des Large Speculators atteint un extrême historique (dans les 10% les plus hauts ou les plus bas de son historique), c\'est souvent un signal de retournement. Si tout le monde est déjà long, qui reste à acheter ?',
+    example: '2023 : Large Specs atteignent un record de positions nettes courtes sur le JPY. La BoJ intervient → JPY monte violemment → tous les short JPY se font liquider. Le signal extrême aurait averti du risque.',
+    retenir: 'Extrême historique = épuisement du côté dominant = retournement probable. Ne trade pas contre, mais réduis l\'exposition.' },
+
+  { cat: 'COT — Positionnement Institutionnel', term: 'Divergence COT / Prix', badge: 'SIGNAL FORT', badgeColor: '#D93025', preview: 'Prix baisse mais institutions achètent → retournement imminent',
+    def: 'La divergence COT / Prix est le signal le plus puissant du rapport COT. Elle se produit quand le prix continue de baisser mais que le positionnement net des institutions commence à devenir moins négatif voire positif. Les institutions achètent en silence pendant que le prix baisse.',
+    example: 'EUR/USD D1 fait de nouveaux plus bas. Mais COT EUR passe de -100K à -70K puis -40K → les hedge funds couvrent leurs shorts → retournement haussier imminent. Comparer courbe COT et courbe prix sur même période.',
+    retenir: 'Divergence COT/Prix = signal de retournement le plus puissant. Les smart money achètent avant tout le monde.' },
+
+  // LEADING INDICATORS
+  { cat: 'Leading Indicators', term: 'Leading vs Lagging Indicator', badge: 'COURS 5', badgeColor: '#7B3FF2', preview: 'Leading = précède l\'économie · Lagging = suit l\'économie',
+    def: 'Un Leading Indicator précède l\'activité économique et te dit ce qui VA se passer. Un Lagging Indicator confirme ce qui S\'EST passé. Le NFP est un lagging indicator (emplois du mois dernier) mais il existe des leading indicators qui permettent de l\'anticiper.',
+    example: 'Leading : ADP (précède NFP de 2 jours), PPI (précède CPI de 2 semaines), PMI (précède PIB), Jobless Claims (hebdo). Lagging : NFP, taux de chômage officiel, PIB.',
+    retenir: 'Les leading indicators te donnent une avance sur le marché. Si tu sais que le NFP va surprendre à la hausse avant sa publication, tu as un edge.' },
+
+  { cat: 'Leading Indicators', term: 'NFP — Non-Farm Payrolls', badge: 'EMPLOI', badgeColor: '#E8960A', preview: 'L\'événement le plus violent du mois · 1er vendredi du mois',
+    def: 'Les Non-Farm Payrolls mesurent le nombre d\'emplois créés dans l\'économie américaine hors secteur agricole. C\'est l\'indicateur économique le plus suivi au monde pour le Forex et celui qui crée les mouvements les plus violents sur le dollar.',
+    example: 'NFP forecast = +200K, actual = +350K → surprise de +150K → dollar explose à la hausse. NFP forecast = +200K, actual = +80K → déception → dollar s\'effondre. Règle : pas de trade 30 min avant et après.',
+    retenir: 'Surprise = Actual - Forecast. C\'est la surprise qui fait bouger le marché, pas le chiffre absolu. Règle absolue : zéro trade 30 min avant/après.' },
+
+  { cat: 'Leading Indicators', term: 'CPI — Consumer Price Index', badge: 'INFLATION', badgeColor: '#D93025', preview: 'Mesure de l\'inflation · détermine si la Fed sera hawkish',
+    def: 'Le Consumer Price Index mesure l\'évolution des prix à la consommation. C\'est l\'indicateur d\'inflation le plus suivi. Une inflation élevée pousse la banque centrale à être hawkish (monter les taux) pour contrôler les prix.',
+    example: 'CPI US sort à +0.5% vs forecast +0.2% → surprise inflationniste → Fed va probablement rester hawkish → dollar monte. Core CPI (hors alimentation et énergie) est encore plus important car moins volatile.',
+    retenir: 'CPI élevé = Fed hawkish = dollar fort. CPI bas = Fed dovish = dollar faible. Précédé par le PPI (2 semaines avant).' },
+
+  { cat: 'Leading Indicators', term: 'Core PCE', badge: 'INFLATION', badgeColor: '#D93025', preview: 'Mesure d\'inflation PRÉFÉRÉE de la Fed · objectif 2%',
+    def: 'Le Core PCE (Personal Consumption Expenditures) est la mesure d\'inflation préférée de la Fed, pas le CPI. Publié fin de mois, il mesure les dépenses de consommation hors alimentation et énergie. La Fed a un objectif de 2%.',
+    example: 'Core PCE à 2.8% et en hausse → Fed va rester hawkish plus longtemps que prévu → dollar haussier. Core PCE qui baisse vers 2% → Fed peut envisager des baisses → dollar baissier.',
+    retenir: 'La Fed regarde le Core PCE, pas le CPI. Si Core PCE > 2% et monte → Fed hawkish. Si approche 2% → dovish.' },
+
+  { cat: 'Leading Indicators', term: 'PMI — Purchasing Managers Index', badge: 'CROISSANCE', badgeColor: '#1D5FCC', preview: 'Sondage entreprises · seuil 50 = expansion / contraction',
+    def: 'Le PMI est un sondage mensuel auprès des directeurs d\'achats d\'entreprises sur l\'activité économique. Il est publié avant le PIB officiel et en est un excellent indicateur avancé. La version flash (3ème semaine du mois) précède la version finale.',
+    example: 'PMI US > 55 = croissance forte → hawkish → dollar haussier. PMI < 50 = contraction → dovish → dollar baissier. PMI US (52) > PMI EUR (48) = économie US plus forte → biais USD fort.',
+    retenir: 'PMI > 50 = expansion = hawkish. PMI < 50 = contraction = dovish. Seuil 50 est la frontière clé.' },
+
+  { cat: 'Leading Indicators', term: 'ADP Employment', badge: 'EMPLOI', badgeColor: '#E8960A', preview: 'Anticipe le NFP · publié mercredi J-2',
+    def: 'Le rapport ADP mesure les créations d\'emplois dans le secteur privé américain. Publié 2 jours avant le NFP (généralement le mercredi), il permet d\'anticiper la direction probable du NFP du vendredi.',
+    example: 'ADP = +280K (forecast = +200K) → surprise positive → NFP va probablement surprendre à la hausse vendredi → biais haussier dollar en fin de semaine. Corrélation modérée à forte avec le NFP.',
+    retenir: 'ADP surprise positive → NFP fort probable → dollar haussier vendredi. Pas une certitude mais un signal utile.' },
+
+  { cat: 'Leading Indicators', term: 'Economic Surprise Index (CESI)', badge: 'INDEX', badgeColor: '#7B3FF2', preview: 'Cumul des surprises économiques d\'un pays',
+    def: 'Le Citigroup Economic Surprise Index cumule toutes les surprises économiques d\'un pays (positives et négatives) sur une période glissante. Si l\'indice monte, les données économiques surprennent positivement → la devise a du soutien.',
+    example: 'CESI US monte = les données US surprennent à la hausse régulièrement = dollar a du soutien. CESI EUR en hausse + CESI US en baisse = biais haussier EUR/USD. Cherche "Citigroup Economic Surprise Index" sur Google.',
+    retenir: 'CESI monte = surprises positives = devise forte. CESI baisse = déceptions régulières = devise sous pression.' },
+
+  // FLUX DE CAPITAUX
+  { cat: 'Flux de Capitaux & Saisonnalité', term: 'Flux de Capitaux', badge: 'COURS 4', badgeColor: '#7B3FF2', preview: 'Mouvements d\'argent entre pays → impact sur les devises',
+    def: 'Les flux de capitaux sont les mouvements d\'argent entre pays. Quand de l\'argent entre dans un pays (achat d\'obligations, investissements), sa devise s\'apprécie. Quand il sort, sa devise se déprécie. Ces flux créent des patterns saisonniers prévisibles.',
+    example: 'Fonds américain achète des obligations européennes → vend USD, achète EUR → EUR/USD monte. Multinationale rapatrie ses profits en dollars → vend EUR/JPY → dollar monte en fin d\'année.',
+    retenir: 'Argent qui entre dans un pays = devise qui monte. Argent qui sort = devise qui baisse.' },
+
+  { cat: 'Flux de Capitaux & Saisonnalité', term: 'Carry Trade', badge: 'STRATÉGIE', badgeColor: '#E8960A', preview: 'Emprunter une devise à bas taux pour investir dans une devise à haut taux',
+    def: 'Le carry trade consiste à emprunter une devise à taux bas (comme le JPY) pour investir dans une devise à taux élevé (comme l\'AUD). Le trader profite du différentiel de taux. C\'est une des stratégies les plus utilisées par les institutionnels.',
+    example: 'JPY à 0.5% → emprunter en JPY, investir en AUD à 4.1% → gain de ~3.6% annuel sur le différentiel + appréciation potentielle de l\'AUD/JPY. Quand risk-off → liquidation du carry trade → AUD/JPY s\'effondre brutalement.',
+    retenir: 'Carry trade long AUD/JPY = institutionnels empruntent en JPY pour acheter AUD. Risk-off = liquidation = AUD/JPY baisse violemment.' },
+
+  { cat: 'Flux de Capitaux & Saisonnalité', term: 'Rééquilibrage de Fin de Trimestre', badge: 'FLUX', badgeColor: '#1D5FCC', preview: 'Fonds institutionnels rééquilibrent leur portefeuille fin mars/juin/sept/déc',
+    def: 'Les grands fonds institutionnels (fonds de pension, fonds souverains) rééquilibrent leurs portefeuilles à la fin de chaque trimestre pour revenir à leurs allocations cibles. Ces flux sont prévisibles et créent des mouvements inhabituels sur les devises.',
+    example: 'Fin mars : si actions US ont surperformé, les fonds vendent des USD et achètent EUR pour rééquilibrer → EUR/USD peut monter sans raison technique évidente. Périodes : mi-mars, mi-juin, mi-septembre, mi-décembre.',
+    retenir: 'Fin de trimestre = méfiance des shorts EUR/USD agressifs. Des flux institutionnels peuvent renverser un biais technique.' },
+
+  { cat: 'Flux de Capitaux & Saisonnalité', term: 'AUD et Matières Premières', badge: 'CORRÉLATION', badgeColor: '#0F9D6B', preview: 'Minerai de fer, or → corrélation positive avec AUD',
+    def: 'L\'Australie est un grand exportateur de matières premières (minerai de fer, charbon, or, gaz). Quand le prix de ces commodités monte, l\'Australie exporte plus, génère plus de revenus en devises étrangères, ce qui soutient l\'AUD.',
+    example: 'Sur TradingView : superpose AUD/JPY avec "IRON ORE". La corrélation est visible. Minerai de fer monte → AUD soutenu → biais haussier AUD/JPY. Pétrole monte → JPY faible (Japon importateur) + AUD fort = double signal haussier.',
+    retenir: 'Minerai de fer et or montent = AUD a du soutien = biais haussier AUD/JPY. Ajoute cette vérification à ta routine.' },
+
+  // CONCEPTS GÉNÉRAUX FOREX
+  { cat: 'Concepts Fondamentaux Forex', term: 'Risk-on / Risk-off', badge: 'SENTIMENT', badgeColor: '#E8960A', preview: 'Appétit ou aversion pour le risque des marchés mondiaux',
+    def: 'Le sentiment Risk-on/Risk-off décrit l\'appétit ou l\'aversion pour le risque des investisseurs mondiaux. En risk-on, les investisseurs achètent des actifs risqués (actions, AUD). En risk-off, ils fuient vers les valeurs refuges (JPY, USD, or).',
+    example: 'SP500 monte fortement = risk-on → AUD s\'apprécie, JPY baisse → AUD/JPY monte. SP500 plonge (guerre, crise) = risk-off → JPY s\'apprécie, AUD baisse → AUD/JPY chute. VIX > 25 = risk-off dominant.',
+    retenir: 'Risk-on = achète AUD/JPY. Risk-off = vend AUD/JPY. C\'est le sentiment SP500 qui détermine la direction.' },
+
+  { cat: 'Concepts Fondamentaux Forex', term: 'Higher Highs / Higher Lows', badge: 'STRUCTURE', badgeColor: '#1D5FCC', preview: 'Définition d\'une tendance haussière saine',
+    def: 'Higher Highs (HH) et Higher Lows (HL) définissent une tendance haussière. Chaque sommet est plus haut que le précédent, et chaque creux est plus haut que le précédent. C\'est la structure de base qu\'on cherche à identifier avant d\'entrer en long.',
+    example: 'EUR/USD : creux à 1.15 → sommet à 1.17 (HH) → creux à 1.16 (HL) → sommet à 1.19 (HH) = tendance haussière confirmée. Si le prix casse le dernier HL → structure cassée → prudence.',
+    retenir: 'HH + HL = tendance haussière. Lower Lows + Lower Highs = tendance baissière. Toujours identifier la structure D1 avant d\'entrer.' },
+
+  { cat: 'Concepts Fondamentaux Forex', term: 'Break & Retest', badge: 'PATTERN', badgeColor: '#7B3FF2', preview: 'Cassure d\'un niveau + retour tester ce niveau = entrée',
+    def: 'Le Break & Retest est un pattern où le prix casse un niveau de résistance ou support, revient tester ce niveau (qui change de rôle : résistance → support), puis repart dans la direction de la cassure. C\'est un des setups les plus fiables.',
+    example: 'EUR/USD résistance à 1.1770. Prix casse → monte à 1.1820. Revient tester 1.1770 (maintenant support) sur Fibonacci 0.382 → rebond → long vers 1.1860. C\'est exactement le trade du 14 avril 2026.',
+    retenir: 'Résistance cassée = devient support. Retest = opportunité d\'entrée avec SL serré sous l\'ancien niveau.' },
+
+  { cat: 'Concepts Fondamentaux Forex', term: 'CME FedWatch Tool', badge: 'OUTIL', badgeColor: '#1D5FCC', preview: 'Probabilités de décision Fed calculées par le marché',
+    def: 'Le CME FedWatch Tool est un outil gratuit de CME Group qui montre la probabilité (en %) que la Fed maintienne, monte ou baisse ses taux lors de la prochaine réunion. Ces probabilités sont calculées à partir des prix des contrats à terme sur les Fed Funds.',
+    example: 'FedWatch : maintien 99.5%, hausse 0.5% → le marché ne s\'attend à rien de la Fed = neutre pour le dollar. Si probabilité de baisse passe de 20% à 60% en une semaine → signal dovish fort → dollar baissier.',
+    retenir: 'Consulter chaque lundi. Si probabilité de baisse augmente semaine après semaine → dollar baissier. Cmegroup.com/markets/interest-rates/cme-fedwatch-tool' },
+
+  { cat: 'Concepts Fondamentaux Forex', term: 'Surprise Économique', badge: 'RÉACTION', badgeColor: '#E8960A', preview: 'Actual - Forecast = ce qui fait VRAIMENT bouger le marché',
+    def: 'Le marché ne réagit pas au chiffre absolu d\'une donnée économique — il réagit à l\'écart entre le chiffre réel (Actual) et les attentes des économistes (Forecast). La formule est simple : Surprise = Actual - Forecast.',
+    example: 'NFP actual = +200K. Si forecast = +150K → surprise positive de +50K → dollar monte. Si forecast = +250K → déception de -50K → dollar baisse. Le MÊME chiffre peut faire monter ou baisser selon les attentes.',
+    retenir: 'Surprise positive USD = dollar monte. Surprise négative = dollar baisse. Les attentes sont la référence, pas le chiffre absolu.' },
+];
+
+const CAT_COLORS = {
+  'Banques Centrales': '#1D5FCC',
+  'Divergences de Politique Monétaire': '#7B3FF2',
+  'COT — Positionnement Institutionnel': '#0F9D6B',
+  'Leading Indicators': '#E8960A',
+  'Flux de Capitaux & Saisonnalité': '#D93025',
+  'Concepts Fondamentaux Forex': '#1A1916',
+};
+
+function renderDefs(filter) {
+  const container = document.getElementById('def-container');
+  const noResults = document.getElementById('def-no-results');
+  const q = (filter || '').toLowerCase().trim();
+  const cats = [...new Set(DEFS.map(d => d.cat))];
+  let totalVisible = 0;
+  container.innerHTML = cats.map(cat => {
+    const items = DEFS.filter(d => d.cat === cat && (!q || d.term.toLowerCase().includes(q) || d.def.toLowerCase().includes(q) || d.preview.toLowerCase().includes(q)));
+    if (!items.length) return '';
+    totalVisible += items.length;
+    const color = CAT_COLORS[cat] || '#1A1916';
+    return `<div class="def-category">
+      <div class="def-cat-title" style="color:${color}">${cat} <span style="font-size:10px;background:${color};color:white;padding:2px 8px;border-radius:20px;margin-left:4px;font-weight:600">${items.length}</span></div>
+      <div class="def-grid">
+        ${items.map((d, idx) => `
+          <div class="def-card" id="def-${cat.replace(/\s/g,'-')}-${idx}" onclick="toggleDef(this)">
+            <div class="def-term">
+              ${d.term}
+              <span class="def-term-badge" style="background:${d.badgeColor}22;color:${d.badgeColor}">${d.badge}</span>
+            </div>
+            <div class="def-preview">${d.preview}</div>
+            <div class="def-body">
+              <div class="def-def">${d.def}</div>
+              ${d.example ? `<div class="def-example"><strong>Exemple concret :</strong> ${d.example}</div>` : ''}
+              ${d.retenir ? `<div class="def-retenir">💡 À retenir : ${d.retenir}</div>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  noResults.style.display = totalVisible === 0 ? 'block' : 'none';
+}
+
+function toggleDef(card) {
+  card.classList.toggle('expanded');
+}
+
+function filterDefs() {
+  const q = document.getElementById('def-search').value;
+  renderDefs(q);
+}
+
+// ══ INIT ══
+const today = new Date();
+const monday = new Date(today);
+monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+document.getElementById('weekDate').value = 'Semaine du lundi ' + monday.toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+renderSaison();
+renderDefs();
+restoreDraft();
+</script>
+</body>
+</html>
